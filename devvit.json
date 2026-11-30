@@ -1,0 +1,198 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "sticky-merger",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "triggers": {
+    "onModAction": "/internal/triggers/mod-action",
+    "onCommentCreate": "/internal/triggers/comment-create",
+    "onCommentUpdate": "/internal/triggers/comment-update",
+    "onCommentDelete": "/internal/triggers/comment-delete"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Sticky Merger: merge pins now",
+        "description": "Rebuild the combined sticky from every pinned comment in this thread",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/merge-now"
+      },
+      {
+        "label": "Sticky Merger: stop on this post",
+        "description": "Stop updating and re-pinning the combined sticky in this thread",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/stop"
+      },
+      {
+        "label": "Sticky Merger: add to combined sticky",
+        "description": "Include this comment in the combined sticky even if it was never pinned",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/include"
+      },
+      {
+        "label": "Sticky Merger: leave out of combined sticky",
+        "description": "Never include this comment in the combined sticky",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/exclude"
+      }
+    ]
+  },
+  "settings": {
+    "subreddit": {
+      "sources": {
+        "type": "group",
+        "label": "What gets merged",
+        "fields": {
+          "includeSources": {
+            "type": "multiSelect",
+            "label": "Merge pins made by",
+            "helpText": "Only comments pinned by these kinds of accounts are combined.",
+            "options": [
+              { "label": "AutoModerator", "value": "automod" },
+              { "label": "Other Devvit apps", "value": "app" },
+              { "label": "Moderators (and other bots running on mod accounts)", "value": "mod" }
+            ],
+            "defaultValue": ["automod", "app", "mod"]
+          },
+          "ignoredUsers": {
+            "type": "string",
+            "label": "Never merge comments from these accounts",
+            "helpText": "Comma-separated usernames, without u/. Their pins are left alone.",
+            "placeholder": "SomeOtherBot, AnotherBot",
+            "defaultValue": ""
+          },
+          "minPins": {
+            "type": "number",
+            "label": "Pins needed before merging",
+            "helpText": "The combined sticky is only created once at least this many different comments have been pinned in a thread (bot comments count too if the option below is on). 2 means a lone pin is never touched.",
+            "defaultValue": 2
+          },
+          "botComments": {
+            "type": "boolean",
+            "label": "Also merge bot comments that weren't pinned",
+            "helpText": "Top-level comments from AutoModerator, Devvit apps installed here, and the accounts listed below are merged even if nobody pinned them. Replies are never merged. Put apps whose comments people reply to or vote on (polls, voting bots) under \"Never merge comments from\".",
+            "defaultValue": false
+          },
+          "botAccounts": {
+            "type": "string",
+            "label": "Other bot accounts to treat as apps",
+            "helpText": "For bots that aren't Devvit apps, such as a script running on a mod account. Comma-separated usernames, without u/. They count as apps in every setting here, including clean-up.",
+            "placeholder": "MyModBot",
+            "defaultValue": ""
+          },
+          "backfill": {
+            "type": "select",
+            "label": "When a mod runs \"merge pins now\", also pick up",
+            "helpText": "Pin history comes from the mod log, which only goes back about 90 days. Distinguished top-level comments are usually former pins.",
+            "options": [
+              { "label": "Nothing extra (mod log and the current pin only)", "value": "log" },
+              { "label": "Every distinguished top-level comment", "value": "distinguished" }
+            ],
+            "defaultValue": "log"
+          }
+        }
+      },
+      "layout": {
+        "type": "group",
+        "label": "Combined sticky",
+        "fields": {
+          "header": {
+            "type": "paragraph",
+            "label": "Header",
+            "helpText": "Markdown shown above the merged comments. {subreddit} is replaced with the subreddit name. Leave empty for none.",
+            "defaultValue": "📌 **Pinned messages for this thread**"
+          },
+          "footer": {
+            "type": "paragraph",
+            "label": "Footer",
+            "helpText": "Markdown shown below the merged comments. {subreddit} is replaced with the subreddit name. Leave empty for none.",
+            "defaultValue": "^(Reddit only allows one pinned comment, so these were combined.) [^(Contact the mods)](https://www.reddit.com/message/compose/?to=r/{subreddit})"
+          },
+          "order": {
+            "type": "select",
+            "label": "Order",
+            "options": [
+              { "label": "Oldest pin first", "value": "oldest" },
+              { "label": "Newest pin first", "value": "newest" }
+            ],
+            "defaultValue": "oldest"
+          },
+          "showAttribution": {
+            "type": "boolean",
+            "label": "Show who wrote each part, with a link to the original",
+            "helpText": "Names are written in bold, not as u/ mentions, so nobody gets pinged.",
+            "defaultValue": true
+          },
+          "stripBotFooters": {
+            "type": "boolean",
+            "label": "Strip \"I am a bot\" footers from each part",
+            "helpText": "Removes the repeated AutoModerator-style footer from every merged section.",
+            "defaultValue": true
+          }
+        }
+      },
+      "cleanup": {
+        "type": "group",
+        "label": "Clean up the original comments",
+        "helpText": "Runs only while the combined sticky is pinned. If a cleaned-up comment later leaves the combined sticky, it is approved again. Reddit only lets an account delete or un-distinguish its own comments, so for AutoModerator, other apps and mods, Remove is the option that works.",
+        "fields": {
+          "cleanupAction": {
+            "type": "select",
+            "label": "What to do with originals once merged",
+            "options": [
+              { "label": "Nothing (leave them)", "value": "none" },
+              { "label": "Un-distinguish (skipped where Reddit doesn't allow it)", "value": "undistinguish" },
+              { "label": "Un-distinguish, or remove if that isn't allowed", "value": "undistinguish_or_remove" },
+              { "label": "Remove (mod-remove)", "value": "remove" }
+            ],
+            "defaultValue": "none"
+          },
+          "cleanupScope": {
+            "type": "select",
+            "label": "Clean up comments from",
+            "options": [
+              { "label": "Bots only (AutoModerator, Devvit apps and the bot accounts listed above)", "value": "bots" },
+              { "label": "Everyone, including human moderators", "value": "all" }
+            ],
+            "defaultValue": "bots"
+          },
+          "cleanupExempt": {
+            "type": "string",
+            "label": "Never clean up comments from these accounts",
+            "helpText": "Comma-separated usernames, without u/.",
+            "defaultValue": ""
+          }
+        }
+      },
+      "protection": {
+        "type": "group",
+        "label": "Loop protection",
+        "helpText": "If another bot keeps re-pinning its own comment, the two apps would take turns forever. Re-pins are counted from the mod log; once the limit is reached the app lets the other comment keep the pin until the hour rolls over.",
+        "fields": {
+          "maxRepinsPerHour": {
+            "type": "number",
+            "label": "Max re-pins of the combined sticky per post per hour",
+            "defaultValue": 6
+          }
+        }
+      }
+    }
+  }
+}

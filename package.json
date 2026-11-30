@@ -1,0 +1,30 @@
+{
+  "name": "sticky-comment-merger",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Devvit mod tool: merges every comment that gets pinned in a thread into one combined sticky, so pins stop replacing each other.",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "devvit playtest",
+    "deploy": "devvit upload",
+    "launch": "devvit publish",
+    "login": "devvit login",
+    "logs": "devvit logs",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run type-check && npm test && npm run build"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.6"
+  },
+  "devDependencies": {
+    "@devvit/start": "0.15.6",
+    "@types/node": "^24.0.0",
+    "devvit": "0.15.6",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.2"
+  }
+}
