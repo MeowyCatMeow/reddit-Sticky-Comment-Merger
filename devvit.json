@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "sticky-merger",
+  "name": "sticky-comment-merge",
   "server": {
     "dir": "dist/server",
     "entry": "index.cjs"
@@ -65,11 +65,24 @@
             "label": "Merge pins made by",
             "helpText": "Only comments pinned by these kinds of accounts are combined.",
             "options": [
-              { "label": "AutoModerator", "value": "automod" },
-              { "label": "Other Devvit apps", "value": "app" },
-              { "label": "Moderators (and other bots running on mod accounts)", "value": "mod" }
+              {
+                "label": "AutoModerator",
+                "value": "automod"
+              },
+              {
+                "label": "Other Devvit apps",
+                "value": "app"
+              },
+              {
+                "label": "Moderators (and other bots running on mod accounts)",
+                "value": "mod"
+              }
             ],
-            "defaultValue": ["automod", "app", "mod"]
+            "defaultValue": [
+              "automod",
+              "app",
+              "mod"
+            ]
           },
           "ignoredUsers": {
             "type": "string",
@@ -102,8 +115,14 @@
             "label": "When a mod runs \"merge pins now\", also pick up",
             "helpText": "Pin history comes from the mod log, which only goes back about 90 days. Distinguished top-level comments are usually former pins.",
             "options": [
-              { "label": "Nothing extra (mod log and the current pin only)", "value": "log" },
-              { "label": "Every distinguished top-level comment", "value": "distinguished" }
+              {
+                "label": "Nothing extra (mod log and the current pin only)",
+                "value": "log"
+              },
+              {
+                "label": "Every distinguished top-level comment",
+                "value": "distinguished"
+              }
             ],
             "defaultValue": "log"
           }
@@ -129,8 +148,14 @@
             "type": "select",
             "label": "Order",
             "options": [
-              { "label": "Oldest pin first", "value": "oldest" },
-              { "label": "Newest pin first", "value": "newest" }
+              {
+                "label": "Oldest pin first",
+                "value": "oldest"
+              },
+              {
+                "label": "Newest pin first",
+                "value": "newest"
+              }
             ],
             "defaultValue": "oldest"
           },
@@ -157,10 +182,22 @@
             "type": "select",
             "label": "What to do with originals once merged",
             "options": [
-              { "label": "Nothing (leave them)", "value": "none" },
-              { "label": "Un-distinguish (skipped where Reddit doesn't allow it)", "value": "undistinguish" },
-              { "label": "Un-distinguish, or remove if that isn't allowed", "value": "undistinguish_or_remove" },
-              { "label": "Remove (mod-remove)", "value": "remove" }
+              {
+                "label": "Nothing (leave them)",
+                "value": "none"
+              },
+              {
+                "label": "Un-distinguish (skipped where Reddit doesn't allow it)",
+                "value": "undistinguish"
+              },
+              {
+                "label": "Un-distinguish, or remove if that isn't allowed",
+                "value": "undistinguish_or_remove"
+              },
+              {
+                "label": "Remove (mod-remove)",
+                "value": "remove"
+              }
             ],
             "defaultValue": "none"
           },
@@ -168,8 +205,14 @@
             "type": "select",
             "label": "Clean up comments from",
             "options": [
-              { "label": "Bots only (AutoModerator, Devvit apps and the bot accounts listed above)", "value": "bots" },
-              { "label": "Everyone, including human moderators", "value": "all" }
+              {
+                "label": "Bots only (AutoModerator, Devvit apps and the bot accounts listed above)",
+                "value": "bots"
+              },
+              {
+                "label": "Everyone, including human moderators",
+                "value": "all"
+              }
             ],
             "defaultValue": "bots"
           },
@@ -194,5 +237,8 @@
         }
       }
     }
+  },
+  "dev": {
+    "subreddit": "sticky_comment_me_dev"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "name": "sticky-comment-merger",
-  "version": "0.1.0",
+  "name": "sticky-comment-merge",
+  "version": "0.0.0",
   "private": true,
   "description": "Devvit mod tool: merges every comment that gets pinned in a thread into one combined sticky, so pins stop replacing each other.",
   "license": "BSD-3-Clause",

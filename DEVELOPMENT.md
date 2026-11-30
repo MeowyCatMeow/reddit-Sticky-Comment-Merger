@@ -58,10 +58,10 @@ npm install
 npm run login
 ```
 
-Playtest on a test subreddit you moderate with fewer than 200 members. It rebuilds, reinstalls and streams logs on every save:
+Playtest on r/sticky_comment_me_dev (or any test subreddit you moderate with fewer than 200 members). It rebuilds, reinstalls and streams logs on every save:
 
 ```powershell
-npx devvit playtest YourTestSubreddit
+npx devvit playtest
 ```
 
 When it works, upload a version and install it on your real subreddit:
@@ -74,7 +74,7 @@ npm run deploy
 npx devvit install YourSubreddit
 ```
 
-The app name in `devvit.json` (`sticky-merger`) is also the name of the app's Reddit account. If the name is already taken, change `name` there (3–20 characters, lowercase letters, digits and dashes).
+The app is registered on Reddit as `sticky-comment-merge` (the `name` in `devvit.json`), which is also the name of its Reddit account, u/sticky-comment-merge. Its playtest subreddit is r/sticky_comment_me_dev (`dev.subreddit` in `devvit.json`). App page: https://developers.reddit.com/apps/sticky-comment-merge
 
 **Try it:** with the app installed, pin a comment as a mod (or let AutoModerator pin one with `comment_stickied: true`), then pin a second one. The app posts the combined comment and pins it. Logs: `npm run logs`.
 
